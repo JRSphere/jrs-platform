@@ -1,6 +1,7 @@
 import axios, { type AxiosInstance } from "axios";
 
 export const SESSION_EXPIRED_EVENT = "jrs:session-expired";
+export const SESSION_STARTED_EVENT = "jrs:session-started";
 
 export interface HttpClientOptions {
   baseURL: string;
