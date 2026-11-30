@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createHttpClient } from "@/lib/api-client/http-client";
+import { createHttpClient, SESSION_STARTED_EVENT } from "@/lib/api-client/http-client";
 import { env } from "@/lib/config/env";
 import { Card } from "@/components/ui/Card";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -20,6 +20,7 @@ export default function IdentityTestPage() {
       const res = await api.post<{ accessToken: string }>("/api/v1/auth/login", { email, password });
       setToken(res.data.accessToken);
             localStorage.setItem("jrs_token", res.data.accessToken);
+      window.dispatchEvent(new Event(SESSION_STARTED_EVENT));
       setMessage("Logged in. Token received.");
     } catch {
       setMessage("Login failed. Check email and password.");

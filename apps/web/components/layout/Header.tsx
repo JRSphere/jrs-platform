@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { createHttpClient, SESSION_EXPIRED_EVENT } from "@/lib/api-client/http-client";
+import {
+  createHttpClient,
+  SESSION_EXPIRED_EVENT,
+  SESSION_STARTED_EVENT,
+} from "@/lib/api-client/http-client";
 import { env } from "@/lib/config/env";
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
@@ -22,6 +26,14 @@ export function Header() {
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
+
+  useEffect(() => {
+    const handleSessionStarted = () => {
+      setSignedIn(Boolean(localStorage.getItem("jrs_token")));
+    };
+    window.addEventListener(SESSION_STARTED_EVENT, handleSessionStarted);
+    return () => window.removeEventListener(SESSION_STARTED_EVENT, handleSessionStarted);
   }, []);
 
   useEffect(() => {
