@@ -10,6 +10,7 @@ import {
 import { env } from "@/lib/config/env";
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
+const UNREAD_POLL_INTERVAL_MS = 60_000;
 
 export function Header() {
   const [signedIn, setSignedIn] = useState(false);
@@ -39,7 +40,7 @@ export function Header() {
   useEffect(() => {
     let mounted = true;
 
-    async function fetchUnreadCount() {
+    async function fetchUnreadCount(resetOnFailure: boolean) {
       const token = localStorage.getItem("jrs_token");
       if (!signedIn || !token) {
         if (mounted) setUnreadCount(0);
@@ -52,15 +53,29 @@ export function Header() {
         );
         if (mounted) setUnreadCount(res.data.count);
       } catch {
-        if (mounted) setUnreadCount(0);
+        if (mounted && resetOnFailure) setUnreadCount(0);
       }
     }
 
-    void fetchUnreadCount();
-    window.addEventListener("jrs:notifications-changed", fetchUnreadCount);
+    const handleNotificationsChanged = () => void fetchUnreadCount(true);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void fetchUnreadCount(false);
+    };
+    void fetchUnreadCount(true);
+    window.addEventListener("jrs:notifications-changed", handleNotificationsChanged);
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const token = localStorage.getItem("jrs_token");
+    if (signedIn && token) {
+      interval = setInterval(() => {
+        if (document.visibilityState === "visible") void fetchUnreadCount(false);
+      }, UNREAD_POLL_INTERVAL_MS);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
     return () => {
       mounted = false;
-      window.removeEventListener("jrs:notifications-changed", fetchUnreadCount);
+      if (interval !== undefined) clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("jrs:notifications-changed", handleNotificationsChanged);
     };
   }, [signedIn]);
 
