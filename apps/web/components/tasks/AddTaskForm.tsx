@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createHttpClient } from "@/lib/api-client/http-client";
+import { getErrorMessage } from "@/lib/api-client/error-message";
 import { env } from "@/lib/config/env";
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
@@ -37,8 +38,8 @@ export function AddTaskForm({
       setDescription("");
       setStatus("Task added.");
       onCreated();
-    } catch {
-      setStatus("Could not add the task. Check the title and try again.");
+    } catch (error) {
+      setStatus(getErrorMessage(error, "Could not add the task. Check the title and try again."));
     } finally {
       setBusy(false);
     }

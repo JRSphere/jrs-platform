@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createHttpClient } from "@/lib/api-client/http-client";
+import { getErrorMessage } from "@/lib/api-client/error-message";
 import { env } from "@/lib/config/env";
 import { Card } from "@/components/ui/Card";
 
@@ -44,8 +45,8 @@ export function ProjectActions({
       );
       setStatus("Saved.");
       onChanged();
-    } catch {
-      setStatus("Could not save. Check the name and try again.");
+    } catch (error) {
+      setStatus(getErrorMessage(error, "Could not save. Check the name and try again."));
     } finally {
       setBusy(false);
     }
