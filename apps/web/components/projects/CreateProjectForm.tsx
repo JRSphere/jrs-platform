@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createHttpClient } from "@/lib/api-client/http-client";
+import { getErrorMessage } from "@/lib/api-client/error-message";
 import { env } from "@/lib/config/env";
 import { Card } from "@/components/ui/Card";
 
@@ -32,8 +33,8 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
       setDescription("");
       setStatus("Project created.");
       onCreated();
-    } catch {
-      setStatus("Could not create the project. Check the name and try again.");
+    } catch (error) {
+      setStatus(getErrorMessage(error, "Could not create the project. Check the name and try again."));
     } finally {
       setBusy(false);
     }
