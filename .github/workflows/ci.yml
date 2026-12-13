@@ -39,6 +39,12 @@ jobs:
       - run: pnpm --filter @jrs-platform/api run prisma:generate
       - run: pnpm --filter @jrs-platform/api run prisma:migrate:deploy
       - run: pnpm lint
+      - name: ESLint report (non-blocking)
+        run: pnpm lint:eslint
+        continue-on-error: true
+      - name: Prettier check (non-blocking)
+        run: pnpm format:check
+        continue-on-error: true
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter @jrs-platform/api run test:unit:coverage
