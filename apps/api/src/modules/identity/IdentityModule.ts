@@ -7,7 +7,7 @@ import { JwtTokenService } from './infrastructure/security/JwtTokenService';
 import { AuthController } from './infrastructure/http/AuthController';
 import { IUserRepository } from './application/ports/IUserRepository';
 import { PasswordHasher, PASSWORD_HASHER } from './application/ports/PasswordHasher';
-import { TokenService, TOKEN_SERVICE } from './application/ports/TokenService';
+import { TOKEN_SERVICE } from './application/ports/TokenService';
 import { RegisterUserUseCase } from './application/use-cases/RegisterUserUseCase';
 import { LoginUserUseCase } from './application/use-cases/LoginUserUseCase';
 import { readJwtSecret } from './infrastructure/security/readJwtSecret';
