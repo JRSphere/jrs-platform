@@ -19,7 +19,7 @@ export class NotificationPageQuery {
   limit = 20;
 
   @IsOptional()
-  @Transform(({ value }) => value === 'true' ? true : value === 'false' ? false : value)
+  @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
   @IsBoolean()
   @ApiPropertyOptional({ type: Boolean, default: false })
   unreadOnly = false;

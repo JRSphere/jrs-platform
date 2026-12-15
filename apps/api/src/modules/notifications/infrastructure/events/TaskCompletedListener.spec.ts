@@ -9,13 +9,21 @@ import { NotificationType } from '../../domain/value-objects/NotificationType';
 import { TaskCompletedListener } from './TaskCompletedListener';
 
 const unusedRepository: INotificationRepository = {
-  async save(notification) { return notification; },
-  async findById() { return null; },
+  async save(notification) {
+    return notification;
+  },
+  async findById() {
+    return null;
+  },
   async findByRecipientId(_recipientId, request) {
     return { items: [], total: 0, page: request.page, limit: request.limit };
   },
-  async countUnread() { return 0; },
-  async update(notification) { return notification; },
+  async countUnread() {
+    return 0;
+  },
+  async update(notification) {
+    return notification;
+  },
 };
 
 class CreateNotificationFake extends CreateNotificationUseCase {
@@ -65,12 +73,14 @@ describe('TaskCompletedListener', () => {
       actorId: 'owner-1',
     });
 
-    expect(createNotification.calls).toEqual([{
-      recipientId: 'assignee-1',
-      type: NotificationType.TASK_COMPLETED,
-      message: 'A task assigned to you was marked as done.',
-      referenceId: 'task-1',
-    }]);
+    expect(createNotification.calls).toEqual([
+      {
+        recipientId: 'assignee-1',
+        type: NotificationType.TASK_COMPLETED,
+        message: 'A task assigned to you was marked as done.',
+        referenceId: 'task-1',
+      },
+    ]);
   });
 
   it('skips a null assignee', async () => {
@@ -113,10 +123,12 @@ describe('TaskCompletedListener', () => {
   it('does not throw when notification creation fails', async () => {
     const createNotification = new CreateNotificationFake();
     createNotification.shouldFail = true;
-    await expect(new TaskCompletedListener(createNotification).handle({
-      taskId: 'task-1',
-      assigneeId: 'assignee-1',
-    })).resolves.toBeUndefined();
+    await expect(
+      new TaskCompletedListener(createNotification).handle({
+        taskId: 'task-1',
+        assigneeId: 'assignee-1',
+      }),
+    ).resolves.toBeUndefined();
     expect(createNotification.calls).toHaveLength(1);
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('Failed to create task completion notification'),

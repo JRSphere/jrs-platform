@@ -12,7 +12,9 @@ import { CreateTaskUseCase } from './CreateTaskUseCase';
 
 class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly project: Project | null) {}
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.project?.id === id ? this.project : null;
   }
@@ -25,14 +27,21 @@ class ProjectRepositoryFake implements IProjectRepository {
       limit: request.limit,
     };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 
 class TaskRepositoryFake implements ITaskRepository {
   readonly saved: Task[] = [];
-  async save(task: Task): Promise<Task> { this.saved.push(task); return task; }
-  async findById(): Promise<Task | null> { return null; }
+  async save(task: Task): Promise<Task> {
+    this.saved.push(task);
+    return task;
+  }
+  async findById(): Promise<Task | null> {
+    return null;
+  }
   async findByProjectId(projectId: string, request: PageRequest): Promise<Page<Task>> {
     const items = this.saved.filter((task) => task.projectId === projectId);
     return {
@@ -42,13 +51,17 @@ class TaskRepositoryFake implements ITaskRepository {
       limit: request.limit,
     };
   }
-  async update(task: Task): Promise<Task> { return task; }
+  async update(task: Task): Promise<Task> {
+    return task;
+  }
   async delete(): Promise<void> {}
 }
 
 class EventPublisherFake implements IEventPublisher {
   readonly published: object[] = [];
-  async publish(event: object): Promise<void> { this.published.push(event); }
+  async publish(event: object): Promise<void> {
+    this.published.push(event);
+  }
 }
 
 describe('CreateTaskUseCase', () => {
@@ -57,7 +70,9 @@ describe('CreateTaskUseCase', () => {
     const tasks = new TaskRepositoryFake();
     const events = new EventPublisherFake();
     const result = await new CreateTaskUseCase(
-      new ProjectRepositoryFake(project), tasks, events,
+      new ProjectRepositoryFake(project),
+      tasks,
+      events,
     ).execute({ projectId: project.id, actorId: 'owner-1', title: 'Review' });
 
     expect(tasks.saved).toHaveLength(1);
@@ -69,7 +84,9 @@ describe('CreateTaskUseCase', () => {
     const project = Project.create({ name: 'Platform', ownerId: 'owner-1' });
     const events = new EventPublisherFake();
     await new CreateTaskUseCase(
-      new ProjectRepositoryFake(project), new TaskRepositoryFake(), events,
+      new ProjectRepositoryFake(project),
+      new TaskRepositoryFake(),
+      events,
     ).execute({ projectId: project.id, actorId: 'owner-1', title: 'Review' });
 
     expect(events.published).toHaveLength(1);
@@ -80,7 +97,9 @@ describe('CreateTaskUseCase', () => {
     const project = Project.create({ name: 'Platform', ownerId: 'owner-1' });
     const events = new EventPublisherFake();
     await new CreateTaskUseCase(
-      new ProjectRepositoryFake(project), new TaskRepositoryFake(), events,
+      new ProjectRepositoryFake(project),
+      new TaskRepositoryFake(),
+      events,
     ).execute({ projectId: project.id, actorId: 'owner-1', title: 'Review', assigneeId: 'user-1' });
 
     expect(events.published).toHaveLength(2);
@@ -97,9 +116,11 @@ describe('CreateTaskUseCase', () => {
     const events = new EventPublisherFake();
 
     await expect(
-      new CreateTaskUseCase(
-        new ProjectRepositoryFake(null), tasks, events,
-      ).execute({ projectId: 'missing', actorId: 'owner-1', title: 'Review' }),
+      new CreateTaskUseCase(new ProjectRepositoryFake(null), tasks, events).execute({
+        projectId: 'missing',
+        actorId: 'owner-1',
+        title: 'Review',
+      }),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(tasks.saved).toHaveLength(0);
     expect(events.published).toHaveLength(0);
@@ -110,10 +131,13 @@ describe('CreateTaskUseCase', () => {
     const tasks = new TaskRepositoryFake();
     const events = new EventPublisherFake();
 
-    await expect(new CreateTaskUseCase(
-      new ProjectRepositoryFake(project), tasks, events,
-    ).execute({ projectId: project.id, actorId: 'owner-2', title: 'Review' }))
-      .rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new CreateTaskUseCase(new ProjectRepositoryFake(project), tasks, events).execute({
+        projectId: project.id,
+        actorId: 'owner-2',
+        title: 'Review',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(tasks.saved).toHaveLength(0);
     expect(events.published).toHaveLength(0);
   });

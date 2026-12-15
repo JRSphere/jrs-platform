@@ -14,7 +14,9 @@ import { UpdateTaskStatusUseCase } from './UpdateTaskStatusUseCase';
 
 class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly project: Project | null) {}
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.project?.id === id ? this.project : null;
   }
@@ -22,14 +24,18 @@ class ProjectRepositoryFake implements IProjectRepository {
     const items = this.project?.isOwnedBy(ownerId) ? [this.project] : [];
     return { items, total: items.length, page: request.page, limit: request.limit };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 
 class TaskRepositoryFake implements ITaskRepository {
   constructor(private readonly task: Task | null) {}
   readonly updated: Task[] = [];
-  async save(task: Task): Promise<Task> { return task; }
+  async save(task: Task): Promise<Task> {
+    return task;
+  }
   async findById(id: string): Promise<Task | null> {
     return this.task?.id === id ? this.task : null;
   }
@@ -42,13 +48,18 @@ class TaskRepositoryFake implements ITaskRepository {
       limit: request.limit,
     };
   }
-  async update(task: Task): Promise<Task> { this.updated.push(task); return task; }
+  async update(task: Task): Promise<Task> {
+    this.updated.push(task);
+    return task;
+  }
   async delete(): Promise<void> {}
 }
 
 class EventPublisherFake implements IEventPublisher {
   readonly published: object[] = [];
-  async publish(event: object): Promise<void> { this.published.push(event); }
+  async publish(event: object): Promise<void> {
+    this.published.push(event);
+  }
 }
 
 const makeTask = (projectId: string) => Task.create({ projectId, title: 'Review' });
@@ -59,7 +70,11 @@ describe('UpdateTaskStatusUseCase', () => {
     const task = makeTask(project.id);
     const tasks = new TaskRepositoryFake(task);
     const access = new TaskAccess(new ProjectRepositoryFake(project), tasks);
-    const result = await new UpdateTaskStatusUseCase(tasks, new EventPublisherFake(), access).execute({
+    const result = await new UpdateTaskStatusUseCase(
+      tasks,
+      new EventPublisherFake(),
+      access,
+    ).execute({
       taskId: task.id,
       actorId: 'owner-1',
       status: TaskStatus.IN_PROGRESS,
@@ -86,7 +101,9 @@ describe('UpdateTaskStatusUseCase', () => {
     const events = new EventPublisherFake();
     const tasks = new TaskRepositoryFake(task);
     await new UpdateTaskStatusUseCase(
-      tasks, events, new TaskAccess(new ProjectRepositoryFake(project), tasks),
+      tasks,
+      events,
+      new TaskAccess(new ProjectRepositoryFake(project), tasks),
     ).execute({
       taskId: task.id,
       actorId: 'owner-1',
@@ -119,7 +136,9 @@ describe('UpdateTaskStatusUseCase', () => {
     const tasks = new TaskRepositoryFake(task);
 
     await new UpdateTaskStatusUseCase(
-      tasks, events, new TaskAccess(new ProjectRepositoryFake(project), tasks),
+      tasks,
+      events,
+      new TaskAccess(new ProjectRepositoryFake(project), tasks),
     ).execute({
       taskId: task.id,
       actorId: 'owner-1',
@@ -138,7 +157,9 @@ describe('UpdateTaskStatusUseCase', () => {
     const events = new EventPublisherFake();
     const tasks = new TaskRepositoryFake(task);
     await new UpdateTaskStatusUseCase(
-      tasks, events, new TaskAccess(new ProjectRepositoryFake(project), tasks),
+      tasks,
+      events,
+      new TaskAccess(new ProjectRepositoryFake(project), tasks),
     ).execute({
       taskId: task.id,
       actorId: 'owner-1',
@@ -169,7 +190,9 @@ describe('UpdateTaskStatusUseCase', () => {
     const tasks = new TaskRepositoryFake(null);
     await expect(
       new UpdateTaskStatusUseCase(
-        tasks, new EventPublisherFake(), new TaskAccess(new ProjectRepositoryFake(null), tasks),
+        tasks,
+        new EventPublisherFake(),
+        new TaskAccess(new ProjectRepositoryFake(null), tasks),
       ).execute({
         taskId: 'missing',
         actorId: 'owner-1',
@@ -184,10 +207,13 @@ describe('UpdateTaskStatusUseCase', () => {
     const tasks = new TaskRepositoryFake(task);
     const events = new EventPublisherFake();
 
-    await expect(new UpdateTaskStatusUseCase(
-      tasks, events, new TaskAccess(new ProjectRepositoryFake(project), tasks),
-    ).execute({ taskId: task.id, actorId: 'owner-2', status: TaskStatus.IN_PROGRESS }))
-      .rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new UpdateTaskStatusUseCase(
+        tasks,
+        events,
+        new TaskAccess(new ProjectRepositoryFake(project), tasks),
+      ).execute({ taskId: task.id, actorId: 'owner-2', status: TaskStatus.IN_PROGRESS }),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(task.status).toBe(TaskStatus.TODO);
     expect(tasks.updated).toHaveLength(0);
     expect(events.published).toHaveLength(0);

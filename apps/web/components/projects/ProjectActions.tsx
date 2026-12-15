@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createHttpClient } from "@/lib/api-client/http-client";
-import { getErrorMessage } from "@/lib/api-client/error-message";
-import { env } from "@/lib/config/env";
-import { Card } from "@/components/ui/Card";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createHttpClient } from '@/lib/api-client/http-client';
+import { getErrorMessage } from '@/lib/api-client/error-message';
+import { env } from '@/lib/config/env';
+import { Card } from '@/components/ui/Card';
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
 
@@ -22,19 +22,19 @@ export function ProjectActions({
 }) {
   const router = useRouter();
   const [editName, setEditName] = useState(name);
-  const [editDescription, setEditDescription] = useState(description ?? "");
+  const [editDescription, setEditDescription] = useState(description ?? '');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   function authHeaders() {
-    const token = localStorage.getItem("jrs_token");
+    const token = localStorage.getItem('jrs_token');
     return token ? { Authorization: `Bearer ${token}` } : null;
   }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const headers = authHeaders();
-    if (!headers) return setStatus("Sign in first.");
+    if (!headers) return setStatus('Sign in first.');
     setBusy(true);
     setStatus(null);
     try {
@@ -43,10 +43,10 @@ export function ProjectActions({
         { name: editName.trim(), description: editDescription.trim() || null },
         { headers },
       );
-      setStatus("Saved.");
+      setStatus('Saved.');
       onChanged();
     } catch (error) {
-      setStatus(getErrorMessage(error, "Could not save. Check the name and try again."));
+      setStatus(getErrorMessage(error, 'Could not save. Check the name and try again.'));
     } finally {
       setBusy(false);
     }
@@ -54,14 +54,14 @@ export function ProjectActions({
 
   async function remove() {
     const headers = authHeaders();
-    if (!headers) return setStatus("Sign in first.");
+    if (!headers) return setStatus('Sign in first.');
     if (!window.confirm(`Delete "${name}" and all its tasks? This cannot be undone.`)) return;
     setBusy(true);
     try {
       await api.delete(`/api/v1/projects/${projectId}`, { headers });
-      router.push("/projects");
+      router.push('/projects');
     } catch {
-      setStatus("Could not delete the project.");
+      setStatus('Could not delete the project.');
       setBusy(false);
     }
   }

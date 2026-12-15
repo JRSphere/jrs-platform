@@ -19,9 +19,7 @@ describe('Task', () => {
     it('creates a TODO task with a generated id and null optional fields', () => {
       const task = createTask();
 
-      expect(task.id).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-      );
+      expect(task.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
       expect(task.status).toBe(TaskStatus.TODO);
       expect(task.description).toBeNull();
       expect(task.assigneeId).toBeNull();

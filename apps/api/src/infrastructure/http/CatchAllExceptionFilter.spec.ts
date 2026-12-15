@@ -49,8 +49,9 @@ describe('CatchAllExceptionFilter', () => {
 
   it('never includes the original error message in the response', () => {
     const secretMessage = 'internal failure details';
-    expect(JSON.stringify(capture(new Error(secretMessage)).responseBody))
-      .not.toContain(secretMessage);
+    expect(JSON.stringify(capture(new Error(secretMessage)).responseBody)).not.toContain(
+      secretMessage,
+    );
   });
 
   it('returns the fixed 500 body for a non-Error thrown value', () => {

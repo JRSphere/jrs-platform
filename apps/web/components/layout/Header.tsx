@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import {
   createHttpClient,
   SESSION_EXPIRED_EVENT,
   SESSION_STARTED_EVENT,
-} from "@/lib/api-client/http-client";
-import { env } from "@/lib/config/env";
+} from '@/lib/api-client/http-client';
+import { env } from '@/lib/config/env';
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
 const UNREAD_POLL_INTERVAL_MS = 60_000;
@@ -17,7 +17,7 @@ export function Header() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    setSignedIn(Boolean(localStorage.getItem("jrs_token")));
+    setSignedIn(Boolean(localStorage.getItem('jrs_token')));
   }, []);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function Header() {
 
   useEffect(() => {
     const handleSessionStarted = () => {
-      setSignedIn(Boolean(localStorage.getItem("jrs_token")));
+      setSignedIn(Boolean(localStorage.getItem('jrs_token')));
     };
     window.addEventListener(SESSION_STARTED_EVENT, handleSessionStarted);
     return () => window.removeEventListener(SESSION_STARTED_EVENT, handleSessionStarted);
@@ -41,16 +41,15 @@ export function Header() {
     let mounted = true;
 
     async function fetchUnreadCount(resetOnFailure: boolean) {
-      const token = localStorage.getItem("jrs_token");
+      const token = localStorage.getItem('jrs_token');
       if (!signedIn || !token) {
         if (mounted) setUnreadCount(0);
         return;
       }
       try {
-        const res = await api.get<{ count: number }>(
-          "/api/v1/notifications/unread-count",
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
+        const res = await api.get<{ count: number }>('/api/v1/notifications/unread-count', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (mounted) setUnreadCount(res.data.count);
       } catch {
         if (mounted && resetOnFailure) setUnreadCount(0);
@@ -59,31 +58,31 @@ export function Header() {
 
     const handleNotificationsChanged = () => void fetchUnreadCount(true);
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") void fetchUnreadCount(false);
+      if (document.visibilityState === 'visible') void fetchUnreadCount(false);
     };
     void fetchUnreadCount(true);
-    window.addEventListener("jrs:notifications-changed", handleNotificationsChanged);
+    window.addEventListener('jrs:notifications-changed', handleNotificationsChanged);
     let interval: ReturnType<typeof setInterval> | undefined;
-    const token = localStorage.getItem("jrs_token");
+    const token = localStorage.getItem('jrs_token');
     if (signedIn && token) {
       interval = setInterval(() => {
-        if (document.visibilityState === "visible") void fetchUnreadCount(false);
+        if (document.visibilityState === 'visible') void fetchUnreadCount(false);
       }, UNREAD_POLL_INTERVAL_MS);
-      document.addEventListener("visibilitychange", handleVisibilityChange);
+      document.addEventListener('visibilitychange', handleVisibilityChange);
     }
     return () => {
       mounted = false;
       if (interval !== undefined) clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("jrs:notifications-changed", handleNotificationsChanged);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('jrs:notifications-changed', handleNotificationsChanged);
     };
   }, [signedIn]);
 
   function signOut() {
-    localStorage.removeItem("jrs_token");
+    localStorage.removeItem('jrs_token');
     setSignedIn(false);
     setUnreadCount(0);
-    window.location.href = "/identity-test";
+    window.location.href = '/identity-test';
   }
 
   return (
@@ -93,17 +92,23 @@ export function Header() {
           JRSphere
         </Link>
         <div className="flex items-center gap-6 text-sm">
-          <Link href="/projects" className="text-[var(--foreground)] opacity-80 no-underline hover:opacity-100">
+          <Link
+            href="/projects"
+            className="text-[var(--foreground)] opacity-80 no-underline hover:opacity-100"
+          >
             Projects
           </Link>
-          <Link href="/notifications" className="flex items-center gap-1.5 text-[var(--foreground)] opacity-80 no-underline hover:opacity-100">
+          <Link
+            href="/notifications"
+            className="flex items-center gap-1.5 text-[var(--foreground)] opacity-80 no-underline hover:opacity-100"
+          >
             Notifications
             {signedIn && unreadCount > 0 && (
               <span
                 className="rounded-full bg-[var(--accent)] px-1.5 text-xs text-white"
                 aria-label={`${unreadCount} unread`}
               >
-                {unreadCount > 99 ? "99+" : unreadCount}
+                {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </Link>

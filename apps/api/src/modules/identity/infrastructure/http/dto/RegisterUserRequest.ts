@@ -10,7 +10,12 @@ export class RegisterUserRequest {
   @IsString()
   @MinLength(8)
   @MaxLength(128)
-  @ApiProperty({ type: String, minLength: 8, maxLength: 128, description: 'At least 8 characters, with at least one uppercase letter and one number.' })
+  @ApiProperty({
+    type: String,
+    minLength: 8,
+    maxLength: 128,
+    description: 'At least 8 characters, with at least one uppercase letter and one number.',
+  })
   password!: string;
 
   @IsString()

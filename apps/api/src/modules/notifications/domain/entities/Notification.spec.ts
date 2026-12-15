@@ -3,14 +3,13 @@ import { ValidationException } from '../../../../shared-kernel/exceptions/Valida
 import { Notification } from './Notification';
 import { NotificationType } from '../value-objects/NotificationType';
 
-const createNotification = (
-  overrides: Partial<Parameters<typeof Notification.create>[0]> = {},
-) => Notification.create({
-  recipientId: 'recipient-1',
-  type: NotificationType.TASK_ASSIGNED,
-  message: 'Task assigned',
-  ...overrides,
-});
+const createNotification = (overrides: Partial<Parameters<typeof Notification.create>[0]> = {}) =>
+  Notification.create({
+    recipientId: 'recipient-1',
+    type: NotificationType.TASK_ASSIGNED,
+    message: 'Task assigned',
+    ...overrides,
+  });
 
 describe('Notification', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -41,8 +40,9 @@ describe('Notification', () => {
   });
 
   it('rejects a message longer than 500 characters', () => {
-    expect(() => createNotification({ message: 'm'.repeat(501) }))
-      .toThrowError(ValidationException);
+    expect(() => createNotification({ message: 'm'.repeat(501) })).toThrowError(
+      ValidationException,
+    );
   });
 
   it('accepts a 500-character message', () => {

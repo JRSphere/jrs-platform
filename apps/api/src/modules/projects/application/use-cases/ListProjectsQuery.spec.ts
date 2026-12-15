@@ -7,7 +7,9 @@ import { ListProjectsQuery } from './ListProjectsQuery';
 class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly projects: Project[]) {}
 
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.projects.find((project) => project.id === id) ?? null;
   }
@@ -20,7 +22,9 @@ class ProjectRepositoryFake implements IProjectRepository {
       limit: request.limit,
     };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 

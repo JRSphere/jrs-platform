@@ -70,10 +70,7 @@ export class ProjectsController {
   @ApiOperation({ summary: 'Create a project' })
   @ApiCreatedResponse({ type: ProjectResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  createProjectRequest(
-    @CurrentUserId() actorId: string,
-    @Body() request: CreateProjectRequest,
-  ) {
+  createProjectRequest(@CurrentUserId() actorId: string, @Body() request: CreateProjectRequest) {
     const input: CreateProjectDto = {
       name: request.name,
       ownerId: actorId,
@@ -109,14 +106,14 @@ export class ProjectsController {
   @ApiOkResponse({ type: ProjectPageResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiUnauthorizedResponse({ type: ErrorResponse })
-  list(
-    @Query() query: PageQuery,
-    @CurrentUserId() actorId: string,
-  ) {
-    return this.listProjects.execute({
-      page: query.page,
-      limit: query.limit,
-    }, actorId);
+  list(@Query() query: PageQuery, @CurrentUserId() actorId: string) {
+    return this.listProjects.execute(
+      {
+        page: query.page,
+        limit: query.limit,
+      },
+      actorId,
+    );
   }
 
   @ApiUnauthorizedResponse({ type: ErrorResponse })
@@ -164,9 +161,13 @@ export class ProjectsController {
     @Query() query: PageQuery,
     @CurrentUserId() actorId: string,
   ) {
-    return this.getProjectTasks.execute(projectId, {
-      page: query.page,
-      limit: query.limit,
-    }, actorId);
+    return this.getProjectTasks.execute(
+      projectId,
+      {
+        page: query.page,
+        limit: query.limit,
+      },
+      actorId,
+    );
   }
 }

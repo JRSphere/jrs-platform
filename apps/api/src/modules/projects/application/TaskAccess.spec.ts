@@ -9,7 +9,9 @@ import { TaskAccess } from './TaskAccess';
 
 class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly project: Project | null) {}
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.project?.id === id ? this.project : null;
   }
@@ -17,28 +19,32 @@ class ProjectRepositoryFake implements IProjectRepository {
     const items = this.project?.isOwnedBy(ownerId) ? [this.project] : [];
     return { items, total: items.length, page: request.page, limit: request.limit };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 
 class TaskRepositoryFake implements ITaskRepository {
   constructor(private readonly task: Task | null) {}
-  async save(task: Task): Promise<Task> { return task; }
+  async save(task: Task): Promise<Task> {
+    return task;
+  }
   async findById(id: string): Promise<Task | null> {
     return this.task?.id === id ? this.task : null;
   }
   async findByProjectId(_projectId: string, request: PageRequest): Promise<Page<Task>> {
     return { items: [], total: 0, page: request.page, limit: request.limit };
   }
-  async update(task: Task): Promise<Task> { return task; }
+  async update(task: Task): Promise<Task> {
+    return task;
+  }
   async delete(): Promise<void> {}
 }
 
-const makeProject = (ownerId = 'owner-1') =>
-  Project.create({ name: 'Platform', ownerId });
+const makeProject = (ownerId = 'owner-1') => Project.create({ name: 'Platform', ownerId });
 
-const makeTask = (projectId: string) =>
-  Task.create({ projectId, title: 'Review' });
+const makeTask = (projectId: string) => Task.create({ projectId, title: 'Review' });
 
 async function expectHidden(access: TaskAccess, taskId: string, actorId: string): Promise<void> {
   const error = await access.loadOwnedTask(taskId, actorId).catch((caught: unknown) => caught);

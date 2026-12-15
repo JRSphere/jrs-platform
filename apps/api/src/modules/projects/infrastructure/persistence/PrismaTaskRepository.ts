@@ -32,10 +32,7 @@ export class PrismaTaskRepository implements ITaskRepository {
     return task ? this.toDomain(task) : null;
   }
 
-  async findByProjectId(
-    projectId: string,
-    request: PageRequest,
-  ): Promise<Page<Task>> {
+  async findByProjectId(projectId: string, request: PageRequest): Promise<Page<Task>> {
     const where = { projectId };
     const [tasks, total] = await this.prisma.$transaction([
       this.prisma.task.findMany({

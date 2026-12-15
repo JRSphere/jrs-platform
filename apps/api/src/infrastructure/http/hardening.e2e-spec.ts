@@ -21,18 +21,16 @@ class ProbeController {
   }
 }
 
-async function createApp(options: {
-  throttling?: { limit: number; ttl: number };
-  configure?: boolean;
-} = {}): Promise<INestApplication> {
+async function createApp(
+  options: {
+    throttling?: { limit: number; ttl: number };
+    configure?: boolean;
+  } = {},
+): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({
-    imports: options.throttling
-      ? [ThrottlerModule.forRoot([options.throttling])]
-      : [],
+    imports: options.throttling ? [ThrottlerModule.forRoot([options.throttling])] : [],
     controllers: [ProbeController],
-    providers: options.throttling
-      ? [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
-      : [],
+    providers: options.throttling ? [{ provide: APP_GUARD, useClass: ThrottlerGuard }] : [],
   }).compile();
   const app = moduleRef.createNestApplication();
   if (options.configure !== false) {

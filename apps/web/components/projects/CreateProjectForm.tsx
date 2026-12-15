@@ -1,40 +1,42 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { createHttpClient } from "@/lib/api-client/http-client";
-import { getErrorMessage } from "@/lib/api-client/error-message";
-import { env } from "@/lib/config/env";
-import { Card } from "@/components/ui/Card";
+import { useState } from 'react';
+import { createHttpClient } from '@/lib/api-client/http-client';
+import { getErrorMessage } from '@/lib/api-client/error-message';
+import { env } from '@/lib/config/env';
+import { Card } from '@/components/ui/Card';
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
 
 export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const token = localStorage.getItem("jrs_token");
+    const token = localStorage.getItem('jrs_token');
     if (!token) {
-      setStatus("Sign in first.");
+      setStatus('Sign in first.');
       return;
     }
     setBusy(true);
     setStatus(null);
     try {
       await api.post(
-        "/api/v1/projects",
+        '/api/v1/projects',
         { name: name.trim(), description: description.trim() || null },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      setName("");
-      setDescription("");
-      setStatus("Project created.");
+      setName('');
+      setDescription('');
+      setStatus('Project created.');
       onCreated();
     } catch (error) {
-      setStatus(getErrorMessage(error, "Could not create the project. Check the name and try again."));
+      setStatus(
+        getErrorMessage(error, 'Could not create the project. Check the name and try again.'),
+      );
     } finally {
       setBusy(false);
     }
@@ -59,7 +61,7 @@ export function CreateProjectForm({ onCreated }: { onCreated: () => void }) {
           rows={3}
         />
         <button type="submit" className="jrs-btn" disabled={busy || !name.trim()}>
-          {busy ? "Creating…" : "Create project"}
+          {busy ? 'Creating…' : 'Create project'}
         </button>
         {status && <p className="text-sm opacity-80">{status}</p>}
       </form>

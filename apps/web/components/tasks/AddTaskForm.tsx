@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { createHttpClient } from "@/lib/api-client/http-client";
-import { getErrorMessage } from "@/lib/api-client/error-message";
-import { env } from "@/lib/config/env";
+import { useState } from 'react';
+import { createHttpClient } from '@/lib/api-client/http-client';
+import { getErrorMessage } from '@/lib/api-client/error-message';
+import { env } from '@/lib/config/env';
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
 
@@ -14,16 +14,16 @@ export function AddTaskForm({
   projectId: string;
   onCreated: () => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const token = localStorage.getItem("jrs_token");
+    const token = localStorage.getItem('jrs_token');
     if (!token) {
-      setStatus("Sign in first.");
+      setStatus('Sign in first.');
       return;
     }
     setBusy(true);
@@ -34,12 +34,12 @@ export function AddTaskForm({
         { title: title.trim(), description: description.trim() || null },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      setTitle("");
-      setDescription("");
-      setStatus("Task added.");
+      setTitle('');
+      setDescription('');
+      setStatus('Task added.');
       onCreated();
     } catch (error) {
-      setStatus(getErrorMessage(error, "Could not add the task. Check the title and try again."));
+      setStatus(getErrorMessage(error, 'Could not add the task. Check the title and try again.'));
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export function AddTaskForm({
         rows={2}
       />
       <button type="submit" className="jrs-btn" disabled={busy || !title.trim()}>
-        {busy ? "Adding…" : "Add task"}
+        {busy ? 'Adding…' : 'Add task'}
       </button>
       {status && <p className="text-sm opacity-80">{status}</p>}
     </form>

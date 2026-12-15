@@ -15,13 +15,15 @@ describe('NotificationsModule', () => {
     await moduleRef?.close();
   });
 
-  it.each([
-    CreateNotificationUseCase,
-    ListNotificationsQuery,
-    CountUnreadNotificationsQuery,
-    MarkNotificationReadUseCase,
-    TaskAssignedListener,
-  ].map((provider) => [provider.name, provider] as const))('resolves %s', async (_name, provider) => {
+  it.each(
+    [
+      CreateNotificationUseCase,
+      ListNotificationsQuery,
+      CountUnreadNotificationsQuery,
+      MarkNotificationReadUseCase,
+      TaskAssignedListener,
+    ].map((provider) => [provider.name, provider] as const),
+  )('resolves %s', async (_name, provider) => {
     moduleRef = await Test.createTestingModule({ imports: [NotificationsModule] })
       .overrideProvider(PrismaService)
       .useValue({})

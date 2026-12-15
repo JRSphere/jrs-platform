@@ -9,13 +9,21 @@ import { NotificationType } from '../../domain/value-objects/NotificationType';
 import { TaskAssignedListener } from './TaskAssignedListener';
 
 const unusedRepository: INotificationRepository = {
-  async save(notification) { return notification; },
-  async findById() { return null; },
+  async save(notification) {
+    return notification;
+  },
+  async findById() {
+    return null;
+  },
   async findByRecipientId(_recipientId, request) {
     return { items: [], total: 0, page: request.page, limit: request.limit };
   },
-  async countUnread() { return 0; },
-  async update(notification) { return notification; },
+  async countUnread() {
+    return 0;
+  },
+  async update(notification) {
+    return notification;
+  },
 };
 
 class CreateNotificationFake extends CreateNotificationUseCase {
@@ -67,12 +75,14 @@ describe('TaskAssignedListener', () => {
       assigneeId: 'assignee-1',
     });
 
-    expect(createNotification.calls).toEqual([{
-      recipientId: 'assignee-1',
-      type: NotificationType.TASK_ASSIGNED,
-      message: 'You have been assigned a task.',
-      referenceId: 'task-1',
-    }]);
+    expect(createNotification.calls).toEqual([
+      {
+        recipientId: 'assignee-1',
+        type: NotificationType.TASK_ASSIGNED,
+        message: 'You have been assigned a task.',
+        referenceId: 'task-1',
+      },
+    ]);
   });
 
   it('skips a notification when the actor assigns to themselves', async () => {
@@ -120,7 +130,9 @@ describe('TaskAssignedListener', () => {
     const createNotification = new CreateNotificationFake();
     const listener = new TaskAssignedListener(createNotification);
 
-    await expect(listener.handle({ taskId: 'task-1', projectId: 'project-1' })).resolves.toBeUndefined();
+    await expect(
+      listener.handle({ taskId: 'task-1', projectId: 'project-1' }),
+    ).resolves.toBeUndefined();
     expect(createNotification.calls).toEqual([]);
     expect(logWarn).toHaveBeenCalledWith(
       expect.stringContaining('Ignoring TaskAssignedEvent with invalid ids'),
@@ -131,11 +143,13 @@ describe('TaskAssignedListener', () => {
     const createNotification = new CreateNotificationFake();
     const listener = new TaskAssignedListener(createNotification);
 
-    await expect(listener.handle({
-      taskId: ' ',
-      projectId: 'project-1',
-      assigneeId: 'assignee-1',
-    })).resolves.toBeUndefined();
+    await expect(
+      listener.handle({
+        taskId: ' ',
+        projectId: 'project-1',
+        assigneeId: 'assignee-1',
+      }),
+    ).resolves.toBeUndefined();
     expect(createNotification.calls).toEqual([]);
     expect(logWarn).toHaveBeenCalledWith(
       expect.stringContaining('Ignoring TaskAssignedEvent with invalid ids'),
@@ -147,11 +161,13 @@ describe('TaskAssignedListener', () => {
     createNotification.shouldFail = true;
     const listener = new TaskAssignedListener(createNotification);
 
-    await expect(listener.handle({
-      taskId: 'task-1',
-      projectId: 'project-1',
-      assigneeId: 'assignee-1',
-    })).resolves.toBeUndefined();
+    await expect(
+      listener.handle({
+        taskId: 'task-1',
+        projectId: 'project-1',
+        assigneeId: 'assignee-1',
+      }),
+    ).resolves.toBeUndefined();
     expect(createNotification.calls).toHaveLength(1);
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('Failed to create task assignment notification'),

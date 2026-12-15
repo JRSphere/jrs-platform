@@ -8,8 +8,12 @@ import { ListNotificationsQuery } from './ListNotificationsQuery';
 class NotificationRepositoryFake implements INotificationRepository {
   constructor(private readonly notifications: Notification[]) {}
 
-  async save(notification: Notification): Promise<Notification> { return notification; }
-  async findById(id: string): Promise<Notification | null> { return this.notifications.find((item) => item.id === id) ?? null; }
+  async save(notification: Notification): Promise<Notification> {
+    return notification;
+  }
+  async findById(id: string): Promise<Notification | null> {
+    return this.notifications.find((item) => item.id === id) ?? null;
+  }
   async findByRecipientId(
     recipientId: string,
     request: PageRequest,
@@ -25,8 +29,13 @@ class NotificationRepositoryFake implements INotificationRepository {
       limit: request.limit,
     };
   }
-  async countUnread(recipientId: string): Promise<number> { return this.notifications.filter((item) => item.isForRecipient(recipientId) && !item.isRead()).length; }
-  async update(notification: Notification): Promise<Notification> { return notification; }
+  async countUnread(recipientId: string): Promise<number> {
+    return this.notifications.filter((item) => item.isForRecipient(recipientId) && !item.isRead())
+      .length;
+  }
+  async update(notification: Notification): Promise<Notification> {
+    return notification;
+  }
 }
 
 const createAt = (recipientId: string, message: string, time: string) => {
@@ -42,9 +51,9 @@ describe('ListNotificationsQuery', () => {
       const middle = createAt('recipient-1', 'Middle', '2024-01-02T00:00:00Z');
       const newest = createAt('recipient-1', 'Newest', '2024-01-03T00:00:00Z');
       const other = createAt('recipient-2', 'Other', '2024-01-04T00:00:00Z');
-      const result = await new ListNotificationsQuery(new NotificationRepositoryFake(
-        [older, other, middle, newest],
-      )).execute('recipient-1', { page: 1, limit: 2 }, false);
+      const result = await new ListNotificationsQuery(
+        new NotificationRepositoryFake([older, other, middle, newest]),
+      ).execute('recipient-1', { page: 1, limit: 2 }, false);
 
       expect(result.items.map((item) => item.id)).toEqual([newest.id, middle.id]);
       expect(result).toMatchObject({ total: 3, page: 1, limit: 2 });
@@ -56,10 +65,14 @@ describe('ListNotificationsQuery', () => {
 
   it('excludes read notifications when unreadOnly is true', async () => {
     const unread = Notification.create({
-      recipientId: 'recipient-1', type: NotificationType.TASK_ASSIGNED, message: 'Unread',
+      recipientId: 'recipient-1',
+      type: NotificationType.TASK_ASSIGNED,
+      message: 'Unread',
     });
     const read = Notification.create({
-      recipientId: 'recipient-1', type: NotificationType.TASK_ASSIGNED, message: 'Read',
+      recipientId: 'recipient-1',
+      type: NotificationType.TASK_ASSIGNED,
+      message: 'Read',
     });
     read.markAsRead();
     const result = await new ListNotificationsQuery(
@@ -71,13 +84,16 @@ describe('ListNotificationsQuery', () => {
   });
 
   it('returns no items past the end while preserving the total', async () => {
-    const notifications = [1, 2, 3].map((number) => Notification.create({
-      recipientId: 'recipient-1',
-      type: NotificationType.TASK_ASSIGNED,
-      message: `Notification ${number}`,
-    }));
-    const result = await new ListNotificationsQuery(new NotificationRepositoryFake(notifications))
-      .execute('recipient-1', { page: 3, limit: 2 }, false);
+    const notifications = [1, 2, 3].map((number) =>
+      Notification.create({
+        recipientId: 'recipient-1',
+        type: NotificationType.TASK_ASSIGNED,
+        message: `Notification ${number}`,
+      }),
+    );
+    const result = await new ListNotificationsQuery(
+      new NotificationRepositoryFake(notifications),
+    ).execute('recipient-1', { page: 3, limit: 2 }, false);
 
     expect(result).toEqual({ items: [], total: 3, page: 3, limit: 2 });
   });

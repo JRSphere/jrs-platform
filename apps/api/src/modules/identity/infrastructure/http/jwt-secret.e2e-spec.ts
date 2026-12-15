@@ -15,8 +15,9 @@ describe('JWT secret configuration E2E', () => {
     const savedSecret = process.env.JWT_SECRET;
     delete process.env.JWT_SECRET;
     try {
-      await expect(Test.createTestingModule({ imports: [AppModule] }).compile())
-        .rejects.toThrow(/JWT_SECRET/);
+      await expect(Test.createTestingModule({ imports: [AppModule] }).compile()).rejects.toThrow(
+        /JWT_SECRET/,
+      );
     } finally {
       if (savedSecret === undefined) {
         delete process.env.JWT_SECRET;

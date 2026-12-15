@@ -23,10 +23,10 @@ export class TaskAssignedListener {
   async handle(payload: Partial<TaskAssignedPayload> | null | undefined): Promise<void> {
     try {
       if (
-        typeof payload?.taskId !== 'string'
-        || payload.taskId.trim().length === 0
-        || typeof payload.assigneeId !== 'string'
-        || payload.assigneeId.trim().length === 0
+        typeof payload?.taskId !== 'string' ||
+        payload.taskId.trim().length === 0 ||
+        typeof payload.assigneeId !== 'string' ||
+        payload.assigneeId.trim().length === 0
       ) {
         this.logger.warn(
           `Ignoring TaskAssignedEvent with invalid ids: taskId=${String(payload?.taskId)}, assigneeId=${String(payload?.assigneeId)}`,

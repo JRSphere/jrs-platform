@@ -85,9 +85,9 @@ describe('RegisterUserUseCase', () => {
   it('rejects a password that breaks the password rules', async () => {
     const useCase = new RegisterUserUseCase(new InMemoryUserRepository(), new FakePasswordHasher());
 
-    await expect(
-      useCase.execute({ ...validInput, password: 'short' }),
-    ).rejects.toThrow(ValidationException);
+    await expect(useCase.execute({ ...validInput, password: 'short' })).rejects.toThrow(
+      ValidationException,
+    );
   });
 
   it('rejects a duplicate email, ignoring case', async () => {
@@ -95,8 +95,8 @@ describe('RegisterUserUseCase', () => {
 
     await useCase.execute(validInput);
 
-    await expect(
-      useCase.execute({ ...validInput, email: 'ALICE@example.com' }),
-    ).rejects.toThrow(ConflictException);
+    await expect(useCase.execute({ ...validInput, email: 'ALICE@example.com' })).rejects.toThrow(
+      ConflictException,
+    );
   });
 });

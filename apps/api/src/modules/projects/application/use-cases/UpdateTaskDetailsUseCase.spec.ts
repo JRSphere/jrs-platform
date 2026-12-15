@@ -11,7 +11,9 @@ import { UpdateTaskDetailsUseCase } from './UpdateTaskDetailsUseCase';
 
 class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly project: Project | null) {}
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.project?.id === id ? this.project : null;
   }
@@ -19,7 +21,9 @@ class ProjectRepositoryFake implements IProjectRepository {
     const items = this.project?.isOwnedBy(ownerId) ? [this.project] : [];
     return { items, total: items.length, page: request.page, limit: request.limit };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 
@@ -27,7 +31,9 @@ class TaskRepositoryFake implements ITaskRepository {
   constructor(private readonly task: Task | null) {}
   readonly updated: Task[] = [];
 
-  async save(task: Task): Promise<Task> { return task; }
+  async save(task: Task): Promise<Task> {
+    return task;
+  }
   async findById(id: string): Promise<Task | null> {
     return this.task?.id === id ? this.task : null;
   }
@@ -40,7 +46,10 @@ class TaskRepositoryFake implements ITaskRepository {
       limit: request.limit,
     };
   }
-  async update(task: Task): Promise<Task> { this.updated.push(task); return task; }
+  async update(task: Task): Promise<Task> {
+    this.updated.push(task);
+    return task;
+  }
   async delete(): Promise<void> {}
 }
 
@@ -61,7 +70,8 @@ describe('UpdateTaskDetailsUseCase', () => {
     const dueDate = new Date('2024-02-01T00:00:00Z');
 
     const result = await new UpdateTaskDetailsUseCase(
-      repository, new TaskAccess(new ProjectRepositoryFake(project), repository),
+      repository,
+      new TaskAccess(new ProjectRepositoryFake(project), repository),
     ).execute({
       taskId: task.id,
       actorId: 'owner-1',
@@ -84,7 +94,8 @@ describe('UpdateTaskDetailsUseCase', () => {
     const task = createTask(project.id);
     const repository = new TaskRepositoryFake(task);
     const result = await new UpdateTaskDetailsUseCase(
-      repository, new TaskAccess(new ProjectRepositoryFake(project), repository),
+      repository,
+      new TaskAccess(new ProjectRepositoryFake(project), repository),
     ).execute({
       taskId: task.id,
       actorId: 'owner-1',
@@ -100,7 +111,8 @@ describe('UpdateTaskDetailsUseCase', () => {
     const repository = new TaskRepositoryFake(null);
     await expect(
       new UpdateTaskDetailsUseCase(
-        repository, new TaskAccess(new ProjectRepositoryFake(null), repository),
+        repository,
+        new TaskAccess(new ProjectRepositoryFake(null), repository),
       ).execute({
         taskId: 'missing',
         actorId: 'owner-1',
@@ -116,7 +128,8 @@ describe('UpdateTaskDetailsUseCase', () => {
 
     await expect(
       new UpdateTaskDetailsUseCase(
-        repository, new TaskAccess(new ProjectRepositoryFake(project), repository),
+        repository,
+        new TaskAccess(new ProjectRepositoryFake(project), repository),
       ).execute({ taskId: task.id, actorId: 'owner-1', title: ' ' }),
     ).rejects.toBeInstanceOf(ValidationException);
     expect(repository.updated).toHaveLength(0);
@@ -127,10 +140,12 @@ describe('UpdateTaskDetailsUseCase', () => {
     const task = createTask(project.id);
     const repository = new TaskRepositoryFake(task);
 
-    await expect(new UpdateTaskDetailsUseCase(
-      repository, new TaskAccess(new ProjectRepositoryFake(project), repository),
-    ).execute({ taskId: task.id, actorId: 'owner-2', title: 'Changed' }))
-      .rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new UpdateTaskDetailsUseCase(
+        repository,
+        new TaskAccess(new ProjectRepositoryFake(project), repository),
+      ).execute({ taskId: task.id, actorId: 'owner-2', title: 'Changed' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(task.title).toBe('Original');
     expect(repository.updated).toHaveLength(0);
   });

@@ -142,8 +142,9 @@ describe('Project', () => {
     };
     vi.setSystemTime(new Date('2024-01-02T00:00:00Z'));
 
-    expect(() => project.updateDetails({ name: ' ', description: null }))
-      .toThrowError(ValidationException);
+    expect(() => project.updateDetails({ name: ' ', description: null })).toThrowError(
+      ValidationException,
+    );
     expect(project).toEqual(original);
   });
 

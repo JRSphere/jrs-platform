@@ -43,11 +43,8 @@ import { TaskAccess } from './application/TaskAccess';
     },
     {
       provide: CreateTaskUseCase,
-      useFactory: (
-        projects: IProjectRepository,
-        tasks: ITaskRepository,
-        events: IEventPublisher,
-      ) => new CreateTaskUseCase(projects, tasks, events),
+      useFactory: (projects: IProjectRepository, tasks: ITaskRepository, events: IEventPublisher) =>
+        new CreateTaskUseCase(projects, tasks, events),
       inject: [PROJECT_REPOSITORY, TASK_REPOSITORY, EVENT_PUBLISHER],
     },
     {

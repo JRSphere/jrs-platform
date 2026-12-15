@@ -9,7 +9,10 @@ class ProjectRepositoryFake implements IProjectRepository {
   constructor(private projects: Project[]) {}
   readonly deleted: string[] = [];
 
-  async save(project: Project): Promise<Project> { this.projects.push(project); return project; }
+  async save(project: Project): Promise<Project> {
+    this.projects.push(project);
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.projects.find((project) => project.id === id) ?? null;
   }
@@ -22,7 +25,9 @@ class ProjectRepositoryFake implements IProjectRepository {
       limit: request.limit,
     };
   }
-  async update(project: Project): Promise<Project> { return project; }
+  async update(project: Project): Promise<Project> {
+    return project;
+  }
   async delete(id: string): Promise<void> {
     this.deleted.push(id);
     this.projects = this.projects.filter((project) => project.id !== id);
@@ -42,8 +47,9 @@ describe('DeleteProjectUseCase', () => {
   it('throws NotFoundException and deletes nothing for an unknown project', async () => {
     const repository = new ProjectRepositoryFake([]);
 
-    await expect(new DeleteProjectUseCase(repository).execute('missing', 'owner-1'))
-      .rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new DeleteProjectUseCase(repository).execute('missing', 'owner-1'),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(repository.deleted).toEqual([]);
   });
 
@@ -61,8 +67,9 @@ describe('DeleteProjectUseCase', () => {
     const project = Project.create({ name: 'Platform', ownerId: 'owner-1' });
     const repository = new ProjectRepositoryFake([project]);
 
-    await expect(new DeleteProjectUseCase(repository).execute(project.id, 'owner-2'))
-      .rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new DeleteProjectUseCase(repository).execute(project.id, 'owner-2'),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(await repository.findById(project.id)).toBe(project);
     expect(repository.deleted).toEqual([]);
   });

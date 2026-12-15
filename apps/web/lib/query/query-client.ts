@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient } from '@tanstack/react-query';
 
 /** Creates a QueryClient with the app's default query options. */
 export function createQueryClient(): QueryClient {

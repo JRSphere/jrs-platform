@@ -16,18 +16,18 @@ The application ports are `IProjectRepository`, `ITaskRepository`, and `IEventPu
 
 ## Use cases
 
-| Use case or query | Purpose |
-|---|---|
-| `CreateProjectUseCase` | Creates and persists a project. |
-| `ListProjectsQuery` | Returns a paginated list of projects owned by the actor. |
-| `UpdateProjectDetailsUseCase` | Updates details only when the actor owns the project. |
-| `CreateTaskUseCase` | Creates a task only when the actor owns the project. |
-| `GetProjectTasksQuery` | Lists tasks only when the actor owns the project. |
-| `UpdateTaskDetailsUseCase` | Updates task title, description, or due date when the actor owns its project. |
-| `UpdateTaskStatusUseCase` | Changes task status when the transition is allowed and the actor owns its project. |
-| `AssignTaskUseCase` | Assigns a task to an assignee ID when the actor owns its project. |
-| `DeleteProjectUseCase` | Deletes a project. |
-| `DeleteTaskUseCase` | Deletes a task when the actor owns its project. |
+| Use case or query             | Purpose                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `CreateProjectUseCase`        | Creates and persists a project.                                                    |
+| `ListProjectsQuery`           | Returns a paginated list of projects owned by the actor.                           |
+| `UpdateProjectDetailsUseCase` | Updates details only when the actor owns the project.                              |
+| `CreateTaskUseCase`           | Creates a task only when the actor owns the project.                               |
+| `GetProjectTasksQuery`        | Lists tasks only when the actor owns the project.                                  |
+| `UpdateTaskDetailsUseCase`    | Updates task title, description, or due date when the actor owns its project.      |
+| `UpdateTaskStatusUseCase`     | Changes task status when the transition is allowed and the actor owns its project. |
+| `AssignTaskUseCase`           | Assigns a task to an assignee ID when the actor owns its project.                  |
+| `DeleteProjectUseCase`        | Deletes a project.                                                                 |
+| `DeleteTaskUseCase`           | Deletes a task when the actor owns its project.                                    |
 
 ## Domain rules
 
@@ -43,28 +43,28 @@ Project names and task titles are trimmed, required, and limited to 255 characte
 
 Events are emitted only after the relevant repository save or update succeeds.
 
-| Event | Fields | Published after |
-|---|---|---|
-| `TaskCreatedEvent` | `taskId`, `projectId`, nullable `assigneeId`, `timestamp` | A task is saved by `CreateTaskUseCase`. |
-| `TaskAssignedEvent` | `taskId`, `projectId`, `assigneeId`, `timestamp` | A task with an assignee is saved by `CreateTaskUseCase`, or an assignment update succeeds in `AssignTaskUseCase`. |
-| `TaskCompletedEvent` | `taskId`, `projectId`, `timestamp` | A status update to `DONE` succeeds. |
+| Event                | Fields                                                    | Published after                                                                                                   |
+| -------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `TaskCreatedEvent`   | `taskId`, `projectId`, nullable `assigneeId`, `timestamp` | A task is saved by `CreateTaskUseCase`.                                                                           |
+| `TaskAssignedEvent`  | `taskId`, `projectId`, `assigneeId`, `timestamp`          | A task with an assignee is saved by `CreateTaskUseCase`, or an assignment update succeeds in `AssignTaskUseCase`. |
+| `TaskCompletedEvent` | `taskId`, `projectId`, `timestamp`                        | A status update to `DONE` succeeds.                                                                               |
 
 `InProcessEventPublisher` delivers events through Nest's `EventEmitter2`, synchronously emitting each under its class name.
 
 ## HTTP API
 
-| Method | Path | Success |
-|---|---|---:|
-| `POST` | `/api/v1/projects` | 201 |
-| `GET` | `/api/v1/projects` | 200 |
-| `PATCH` | `/api/v1/projects/:projectId` | 200 |
-| `DELETE` | `/api/v1/projects/:projectId` | 204 |
-| `POST` | `/api/v1/projects/:projectId/tasks` | 201 |
-| `GET` | `/api/v1/projects/:projectId/tasks` | 200 |
-| `PATCH` | `/api/v1/tasks/:taskId` | 200 |
-| `PATCH` | `/api/v1/tasks/:taskId/status` | 200 |
-| `PATCH` | `/api/v1/tasks/:taskId/assignee` | 200 |
-| `DELETE` | `/api/v1/tasks/:taskId` | 204 |
+| Method   | Path                                | Success |
+| -------- | ----------------------------------- | ------: |
+| `POST`   | `/api/v1/projects`                  |     201 |
+| `GET`    | `/api/v1/projects`                  |     200 |
+| `PATCH`  | `/api/v1/projects/:projectId`       |     200 |
+| `DELETE` | `/api/v1/projects/:projectId`       |     204 |
+| `POST`   | `/api/v1/projects/:projectId/tasks` |     201 |
+| `GET`    | `/api/v1/projects/:projectId/tasks` |     200 |
+| `PATCH`  | `/api/v1/tasks/:taskId`             |     200 |
+| `PATCH`  | `/api/v1/tasks/:taskId/status`      |     200 |
+| `PATCH`  | `/api/v1/tasks/:taskId/assignee`    |     200 |
+| `DELETE` | `/api/v1/tasks/:taskId`             |     204 |
 
 Both list routes accept `page` (default `1`, minimum `1`) and `limit` (default `20`, range `1`–`100`). Paginated responses have the shape `{ items, total, page, limit }`. Project items contain `id`, `name`, `description`, `ownerId`, `createdAt`, and `updatedAt`; task items contain `id`, `projectId`, `title`, `description`, `assigneeId`, `status`, `dueDate`, `createdAt`, and `updatedAt`.
 
