@@ -27,10 +27,7 @@ function capture(status: number, response: string | object, exceptionMessage?: s
     switchToHttp: () => ({ getResponse: () => httpResponse }),
   } as ArgumentsHost;
 
-  new HttpExceptionFilter().catch(
-    new TestHttpException(status, response, exceptionMessage),
-    host,
-  );
+  new HttpExceptionFilter().catch(new TestHttpException(status, response, exceptionMessage), host);
   return { statusCode, responseBody };
 }
 

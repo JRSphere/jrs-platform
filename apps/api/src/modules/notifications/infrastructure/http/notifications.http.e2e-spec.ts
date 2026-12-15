@@ -81,9 +81,7 @@ describe('Notifications HTTP API', () => {
     ['PATCH', `/api/v1/notifications/${randomUUID()}/read`],
   ] as const)('rejects unauthenticated %s %s', async (method, path) => {
     const client = supertest(app.getHttpServer());
-    const response = method === 'GET'
-      ? client.get(path)
-      : client.patch(path);
+    const response = method === 'GET' ? client.get(path) : client.patch(path);
     await response.expect(401);
   });
 
@@ -135,9 +133,11 @@ describe('Notifications HTTP API', () => {
   });
 
   it('returns an empty page past the end with the actual total', async () => {
-    await Promise.all(Array.from({ length: 5 }, (_, index) =>
-      insertNotification(recipientId, new Date(Date.UTC(2025, 0, 1, 0, 0, index))),
-    ));
+    await Promise.all(
+      Array.from({ length: 5 }, (_, index) =>
+        insertNotification(recipientId, new Date(Date.UTC(2025, 0, 1, 0, 0, index))),
+      ),
+    );
 
     const response = await request(app.getHttpServer())
       .get('/api/v1/notifications')
@@ -154,10 +154,7 @@ describe('Notifications HTTP API', () => {
     ['invalid unreadOnly', { unreadOnly: 'maybe' }],
     ['unknown query parameter', { unknown: 'value' }],
   ])('rejects %s', async (_case, query) => {
-    await request(app.getHttpServer())
-      .get('/api/v1/notifications')
-      .query(query)
-      .expect(400);
+    await request(app.getHttpServer()).get('/api/v1/notifications').query(query).expect(400);
   });
 
   it('counts only the caller’s unread notifications', async () => {
@@ -180,8 +177,9 @@ describe('Notifications HTTP API', () => {
       .expect(200);
 
     expect(response.body.readAt).toEqual(expect.any(String));
-    expect((await prisma.notification.findUnique({ where: { id: notification.id } }))?.readAt)
-      .toEqual(new Date(response.body.readAt as string));
+    expect(
+      (await prisma.notification.findUnique({ where: { id: notification.id } }))?.readAt,
+    ).toEqual(new Date(response.body.readAt as string));
   });
 
   it('keeps the first readAt when marking a notification twice', async () => {
@@ -204,8 +202,9 @@ describe('Notifications HTTP API', () => {
       .patch(`/api/v1/notifications/${notification.id}/read`)
       .expect(404);
 
-    expect((await prisma.notification.findUnique({ where: { id: notification.id } }))?.readAt)
-      .toBeNull();
+    expect(
+      (await prisma.notification.findUnique({ where: { id: notification.id } }))?.readAt,
+    ).toBeNull();
   });
 
   it('returns 404 for an unknown valid UUID', async () => {
@@ -215,9 +214,7 @@ describe('Notifications HTTP API', () => {
   });
 
   it('rejects a non-UUID notification id', async () => {
-    await request(app.getHttpServer())
-      .patch('/api/v1/notifications/not-a-uuid/read')
-      .expect(400);
+    await request(app.getHttpServer()).patch('/api/v1/notifications/not-a-uuid/read').expect(400);
   });
 
   it('routes unread-count before a notification id route', async () => {

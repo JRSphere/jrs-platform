@@ -48,10 +48,7 @@ export class NotificationsController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
   @ApiUnauthorizedResponse({ type: ErrorResponse })
-  list(
-    @Query() query: NotificationPageQuery,
-    @CurrentUserId() actorId: string,
-  ) {
+  list(@Query() query: NotificationPageQuery, @CurrentUserId() actorId: string) {
     return this.listNotifications.execute(
       actorId,
       { page: query.page, limit: query.limit },

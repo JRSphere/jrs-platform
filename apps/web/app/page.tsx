@@ -1,15 +1,18 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRef } from "react";
-import { Card } from "@/components/ui/Card";
-import { TiltCard } from "@/components/ui/TiltCard";
-import { PageShell } from "@/components/layout/PageShell";
+import Link from 'next/link';
+import { useRef } from 'react';
+import { Card } from '@/components/ui/Card';
+import { TiltCard } from '@/components/ui/TiltCard';
+import { PageShell } from '@/components/layout/PageShell';
 
 const features = [
-  { title: "Projects", text: "Plan work, assign tasks, and track progress in one place." },
-  { title: "Tasks", text: "Create, assign, and move tasks through clear status stages." },
-  { title: "Notifications", text: "Know when something is assigned to you, the moment it happens." },
+  { title: 'Projects', text: 'Plan work, assign tasks, and track progress in one place.' },
+  { title: 'Tasks', text: 'Create, assign, and move tasks through clear status stages.' },
+  {
+    title: 'Notifications',
+    text: 'Know when something is assigned to you, the moment it happens.',
+  },
 ];
 
 export default function HomePage() {
@@ -19,8 +22,8 @@ export default function HomePage() {
     const el = heroRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
   }
 
   return (
@@ -31,7 +34,7 @@ export default function HomePage() {
         className="jrs-card relative overflow-hidden p-10 text-center sm:p-16"
         style={{
           backgroundImage:
-            "radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(129,140,248,0.28), transparent 60%)",
+            'radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(129,140,248,0.28), transparent 60%)',
         }}
       >
         <p className="text-sm font-medium uppercase tracking-widest text-[var(--accent)]">
@@ -45,8 +48,12 @@ export default function HomePage() {
           Projects, tasks, and team notifications, built to be fast, clear, and easy to use.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/projects" className="jrs-btn no-underline">Get started</Link>
-          <Link href="/identity-test" className="jrs-btn jrs-btn-ghost no-underline">Sign in</Link>
+          <Link href="/projects" className="jrs-btn no-underline">
+            Get started
+          </Link>
+          <Link href="/identity-test" className="jrs-btn jrs-btn-ghost no-underline">
+            Sign in
+          </Link>
         </div>
       </section>
 

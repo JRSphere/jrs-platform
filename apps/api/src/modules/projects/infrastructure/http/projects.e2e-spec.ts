@@ -39,11 +39,7 @@ function request(server: ReturnType<INestApplication['getHttpServer']>, userId =
   };
 }
 
-async function insertProject(
-  name = 'Platform',
-  createdAt = new Date(),
-  projectOwnerId = ownerId,
-) {
+async function insertProject(name = 'Platform', createdAt = new Date(), projectOwnerId = ownerId) {
   return prisma.project.create({
     data: { id: randomUUID(), name, ownerId: projectOwnerId, createdAt, updatedAt: createdAt },
   });
@@ -84,7 +80,9 @@ describe('Projects HTTP API', () => {
   it('documents exactly the projects, tasks, notifications and auth routes in OpenAPI', async () => {
     const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
     const pathMethods = Object.entries(response.body.paths).flatMap(([path, operations]) =>
-      Object.keys(operations as Record<string, unknown>).map((method) => `${method.toUpperCase()} ${path}`),
+      Object.keys(operations as Record<string, unknown>).map(
+        (method) => `${method.toUpperCase()} ${path}`,
+      ),
     );
     expect(pathMethods.sort()).toEqual([
       'DELETE /api/v1/projects/{projectId}',
@@ -118,20 +116,19 @@ describe('Projects HTTP API', () => {
     ['DELETE', '/api/v1/tasks/00000000-0000-4000-8000-000000000010'],
   ] as const)('rejects unauthenticated %s %s', async (method, path) => {
     const client = supertest(app.getHttpServer());
-    const test = method === 'POST'
-      ? client.post(path)
-      : method === 'GET'
-        ? client.get(path)
-        : method === 'PATCH'
-          ? client.patch(path)
-          : client.delete(path);
+    const test =
+      method === 'POST'
+        ? client.post(path)
+        : method === 'GET'
+          ? client.get(path)
+          : method === 'PATCH'
+            ? client.patch(path)
+            : client.delete(path);
     await test.expect(401);
   });
 
   it('returns an empty project page for an empty database', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/api/v1/projects')
-      .expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1/projects').expect(200);
     expect(response.body).toEqual({ items: [], total: 0, page: 1, limit: 20 });
   });
 
@@ -183,10 +180,7 @@ describe('Projects HTTP API', () => {
   });
 
   it('rejects a non-numeric project page limit', async () => {
-    await request(app.getHttpServer())
-      .get('/api/v1/projects')
-      .query({ limit: 'abc' })
-      .expect(400);
+    await request(app.getHttpServer()).get('/api/v1/projects').query({ limit: 'abc' }).expect(400);
   });
 
   it('rejects unknown project list query parameters', async () => {
@@ -205,10 +199,7 @@ describe('Projects HTTP API', () => {
   });
 
   it('rejects an empty project name', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/projects')
-      .send({ name: '' })
-      .expect(400);
+    await request(app.getHttpServer()).post('/api/v1/projects').send({ name: '' }).expect(400);
   });
 
   it('rejects unknown project fields', async () => {
@@ -230,12 +221,11 @@ describe('Projects HTTP API', () => {
     await insertProject('Other 1', new Date(), otherOwnerId);
     await insertProject('Other 2', new Date(), otherOwnerId);
 
-    const response = await request(app.getHttpServer())
-      .get('/api/v1/projects')
-      .expect(200);
+    const response = await request(app.getHttpServer()).get('/api/v1/projects').expect(200);
     expect(response.body.total).toBe(1);
-    expect(response.body.items.map((project: { id: string }) => project.id))
-      .toEqual([ownProject.id]);
+    expect(response.body.items.map((project: { id: string }) => project.id)).toEqual([
+      ownProject.id,
+    ]);
   });
 
   it('does not update another user’s project', async () => {
@@ -245,16 +235,13 @@ describe('Projects HTTP API', () => {
       .patch(`/api/v1/projects/${project.id}`)
       .send({ name: 'Changed' })
       .expect(404);
-    expect((await prisma.project.findUnique({ where: { id: project.id } }))?.name)
-      .toBe('Private');
+    expect((await prisma.project.findUnique({ where: { id: project.id } }))?.name).toBe('Private');
   });
 
   it('does not delete another user’s project', async () => {
     const project = await insertProject('Private', new Date(), otherOwnerId);
 
-    await request(app.getHttpServer())
-      .delete(`/api/v1/projects/${project.id}`)
-      .expect(404);
+    await request(app.getHttpServer()).delete(`/api/v1/projects/${project.id}`).expect(404);
     expect(await prisma.project.findUnique({ where: { id: project.id } })).not.toBeNull();
   });
 
@@ -272,9 +259,7 @@ describe('Projects HTTP API', () => {
     const project = await insertProject('Private', new Date(), otherOwnerId);
     await insertTask(project.id);
 
-    await request(app.getHttpServer())
-      .get(`/api/v1/projects/${project.id}/tasks`)
-      .expect(404);
+    await request(app.getHttpServer()).get(`/api/v1/projects/${project.id}/tasks`).expect(404);
   });
 
   it('allows the project owner to use authenticated task-id routes', async () => {
@@ -293,9 +278,7 @@ describe('Projects HTTP API', () => {
       .patch(`/api/v1/tasks/${task.id}`)
       .send({ title: 'Updated' })
       .expect(200);
-    await request(app.getHttpServer())
-      .delete(`/api/v1/tasks/${task.id}`)
-      .expect(204);
+    await request(app.getHttpServer()).delete(`/api/v1/tasks/${task.id}`).expect(204);
   });
 
   it('does not update another user’s task status', async () => {
@@ -306,8 +289,11 @@ describe('Projects HTTP API', () => {
       .patch(`/api/v1/tasks/${task.id}/status`)
       .send({ status: 'IN_PROGRESS' })
       .expect(404);
-    expect(await prisma.task.findUnique({ where: { id: task.id } }))
-      .toMatchObject({ status: 'TODO', assigneeId: null, title: 'Review' });
+    expect(await prisma.task.findUnique({ where: { id: task.id } })).toMatchObject({
+      status: 'TODO',
+      assigneeId: null,
+      title: 'Review',
+    });
   });
 
   it('does not assign another user’s task', async () => {
@@ -318,8 +304,11 @@ describe('Projects HTTP API', () => {
       .patch(`/api/v1/tasks/${task.id}/assignee`)
       .send({ assigneeId })
       .expect(404);
-    expect(await prisma.task.findUnique({ where: { id: task.id } }))
-      .toMatchObject({ status: 'TODO', assigneeId: null, title: 'Review' });
+    expect(await prisma.task.findUnique({ where: { id: task.id } })).toMatchObject({
+      status: 'TODO',
+      assigneeId: null,
+      title: 'Review',
+    });
   });
 
   it('does not edit another user’s task details', async () => {
@@ -330,8 +319,11 @@ describe('Projects HTTP API', () => {
       .patch(`/api/v1/tasks/${task.id}`)
       .send({ title: 'Changed' })
       .expect(404);
-    expect(await prisma.task.findUnique({ where: { id: task.id } }))
-      .toMatchObject({ status: 'TODO', assigneeId: null, title: 'Review' });
+    expect(await prisma.task.findUnique({ where: { id: task.id } })).toMatchObject({
+      status: 'TODO',
+      assigneeId: null,
+      title: 'Review',
+    });
   });
 
   it('does not delete another user’s task', async () => {
@@ -339,8 +331,11 @@ describe('Projects HTTP API', () => {
     const task = await insertTask(project.id);
 
     await request(app.getHttpServer()).delete(`/api/v1/tasks/${task.id}`).expect(404);
-    expect(await prisma.task.findUnique({ where: { id: task.id } }))
-      .toMatchObject({ status: 'TODO', assigneeId: null, title: 'Review' });
+    expect(await prisma.task.findUnique({ where: { id: task.id } })).toMatchObject({
+      status: 'TODO',
+      assigneeId: null,
+      title: 'Review',
+    });
   });
 
   it('updates only the project name and leaves its description unchanged', async () => {
@@ -383,10 +378,7 @@ describe('Projects HTTP API', () => {
 
   it('rejects an empty project details update', async () => {
     const project = await insertProject();
-    await request(app.getHttpServer())
-      .patch(`/api/v1/projects/${project.id}`)
-      .send({})
-      .expect(400);
+    await request(app.getHttpServer()).patch(`/api/v1/projects/${project.id}`).send({}).expect(400);
   });
 
   it('rejects an empty project name update', async () => {
@@ -447,9 +439,7 @@ describe('Projects HTTP API', () => {
   });
 
   it('returns 404 when deleting an unknown task', async () => {
-    await request(app.getHttpServer())
-      .delete(`/api/v1/tasks/${randomUUID()}`)
-      .expect(404);
+    await request(app.getHttpServer()).delete(`/api/v1/tasks/${randomUUID()}`).expect(404);
   });
 
   it('returns 404 when deleting the same task twice', async () => {
@@ -466,9 +456,7 @@ describe('Projects HTTP API', () => {
   it('deletes a project and makes its task list unavailable', async () => {
     const project = await insertProject();
     await request(app.getHttpServer()).delete(`/api/v1/projects/${project.id}`).expect(204);
-    await request(app.getHttpServer())
-      .get(`/api/v1/projects/${project.id}/tasks`)
-      .expect(404);
+    await request(app.getHttpServer()).get(`/api/v1/projects/${project.id}/tasks`).expect(404);
   });
 
   it('deletes a project and its tasks through the database cascade', async () => {
@@ -485,20 +473,14 @@ describe('Projects HTTP API', () => {
     await insertTask(deletedProject.id);
     const retainedTask = await insertTask(retainedProject.id);
 
-    await request(app.getHttpServer())
-      .delete(`/api/v1/projects/${deletedProject.id}`)
-      .expect(204);
+    await request(app.getHttpServer()).delete(`/api/v1/projects/${deletedProject.id}`).expect(204);
 
-    expect(await prisma.project.findUnique({ where: { id: retainedProject.id } }))
-      .not.toBeNull();
-    expect(await prisma.task.findUnique({ where: { id: retainedTask.id } }))
-      .not.toBeNull();
+    expect(await prisma.project.findUnique({ where: { id: retainedProject.id } })).not.toBeNull();
+    expect(await prisma.task.findUnique({ where: { id: retainedTask.id } })).not.toBeNull();
   });
 
   it('returns 404 when deleting an unknown project', async () => {
-    await request(app.getHttpServer())
-      .delete(`/api/v1/projects/${randomUUID()}`)
-      .expect(404);
+    await request(app.getHttpServer()).delete(`/api/v1/projects/${randomUUID()}`).expect(404);
   });
 
   it('rejects a non-UUID project delete path parameter', async () => {
@@ -624,9 +606,7 @@ describe('Projects HTTP API', () => {
   });
 
   it('returns 404 when listing tasks for an unknown project', async () => {
-    await request(app.getHttpServer())
-      .get(`/api/v1/projects/${randomUUID()}/tasks`)
-      .expect(404);
+    await request(app.getHttpServer()).get(`/api/v1/projects/${randomUUID()}/tasks`).expect(404);
   });
 
   it('updates task status from TODO through IN_PROGRESS to DONE', async () => {

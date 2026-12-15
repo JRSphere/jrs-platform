@@ -38,38 +38,53 @@ describe('PrismaProjectRepository integration', () => {
 
   it('returns saved projects in creation order', async () => {
     const earlier = Project.restore({
-      id: randomUUID(), name: 'Earlier', description: null, ownerId,
-      createdAt: new Date('2024-01-01T00:00:00Z'), updatedAt: new Date('2024-01-01T00:00:00Z'),
+      id: randomUUID(),
+      name: 'Earlier',
+      description: null,
+      ownerId,
+      createdAt: new Date('2024-01-01T00:00:00Z'),
+      updatedAt: new Date('2024-01-01T00:00:00Z'),
     });
     const later = Project.restore({
-      id: randomUUID(), name: 'Later', description: null, ownerId,
-      createdAt: new Date('2024-02-01T00:00:00Z'), updatedAt: new Date('2024-02-01T00:00:00Z'),
+      id: randomUUID(),
+      name: 'Later',
+      description: null,
+      ownerId,
+      createdAt: new Date('2024-02-01T00:00:00Z'),
+      updatedAt: new Date('2024-02-01T00:00:00Z'),
     });
     await repository.save(later);
     await repository.save(earlier);
-    expect((await repository.findAll({ page: 1, limit: 20 }, ownerId)).items.map((project) => project.id))
-      .toEqual([earlier.id, later.id]);
+    expect(
+      (await repository.findAll({ page: 1, limit: 20 }, ownerId)).items.map(
+        (project) => project.id,
+      ),
+    ).toEqual([earlier.id, later.id]);
   });
 
   it('paginates in creation order and reports the full total', async () => {
     const projects = await Promise.all(
       Array.from({ length: 5 }, (_, index) => {
         const createdAt = new Date(Date.UTC(2025, 0, 1, 0, 0, index));
-        return repository.save(Project.restore({
-          id: randomUUID(),
-          name: `Project ${index + 1}`,
-          description: null,
-          ownerId,
-          createdAt,
-          updatedAt: createdAt,
-        }));
+        return repository.save(
+          Project.restore({
+            id: randomUUID(),
+            name: `Project ${index + 1}`,
+            description: null,
+            ownerId,
+            createdAt,
+            updatedAt: createdAt,
+          }),
+        );
       }),
     );
     const pageOne = await repository.findAll({ page: 1, limit: 2 }, ownerId);
     const pageThree = await repository.findAll({ page: 3, limit: 2 }, ownerId);
     const pageFour = await repository.findAll({ page: 4, limit: 2 }, ownerId);
 
-    expect(pageOne.items.map((project) => project.id)).toEqual(projects.slice(0, 2).map((project) => project.id));
+    expect(pageOne.items.map((project) => project.id)).toEqual(
+      projects.slice(0, 2).map((project) => project.id),
+    );
     expect(pageThree.items.map((project) => project.id)).toEqual([projects[4].id]);
     expect(pageFour.items).toEqual([]);
     expect([pageOne.total, pageThree.total, pageFour.total]).toEqual([5, 5, 5]);

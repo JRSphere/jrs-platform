@@ -28,7 +28,7 @@ export class AuthController {
   constructor(
     private readonly registerUser: RegisterUserUseCase,
     private readonly loginUser: LoginUserUseCase,
-        @Inject(TOKEN_SERVICE) private readonly tokens: TokenService,
+    @Inject(TOKEN_SERVICE) private readonly tokens: TokenService,
   ) {}
 
   @Post('register')

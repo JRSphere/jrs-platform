@@ -3,12 +3,15 @@ import { readJwtSecret } from './readJwtSecret';
 
 describe('readJwtSecret', () => {
   it('rejects a missing secret without revealing a value', () => {
-    expect(() => readJwtSecret({})).toThrowError('JWT_SECRET must be set to at least 32 characters');
+    expect(() => readJwtSecret({})).toThrowError(
+      'JWT_SECRET must be set to at least 32 characters',
+    );
   });
 
   it('rejects an empty secret', () => {
-    expect(() => readJwtSecret({ JWT_SECRET: '' }))
-      .toThrowError('JWT_SECRET must be set to at least 32 characters');
+    expect(() => readJwtSecret({ JWT_SECRET: '' })).toThrowError(
+      'JWT_SECRET must be set to at least 32 characters',
+    );
   });
 
   it.each(['   ', 's'.repeat(31)])('rejects a weak secret without revealing it', (secret) => {

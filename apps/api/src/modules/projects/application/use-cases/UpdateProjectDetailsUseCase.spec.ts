@@ -10,7 +10,9 @@ class ProjectRepositoryFake implements IProjectRepository {
   constructor(private readonly project: Project | null) {}
   readonly updated: Project[] = [];
 
-  async save(project: Project): Promise<Project> { return project; }
+  async save(project: Project): Promise<Project> {
+    return project;
+  }
   async findById(id: string): Promise<Project | null> {
     return this.project?.id === id ? this.project : null;
   }
@@ -23,7 +25,10 @@ class ProjectRepositoryFake implements IProjectRepository {
       limit: request.limit,
     };
   }
-  async update(project: Project): Promise<Project> { this.updated.push(project); return project; }
+  async update(project: Project): Promise<Project> {
+    this.updated.push(project);
+    return project;
+  }
   async delete(): Promise<void> {}
 }
 
@@ -91,11 +96,13 @@ describe('UpdateProjectDetailsUseCase', () => {
     const project = createProject();
     const repository = new ProjectRepositoryFake(project);
 
-    await expect(new UpdateProjectDetailsUseCase(repository).execute({
-      projectId: project.id,
-      actorId: 'owner-2',
-      name: 'Changed',
-    })).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      new UpdateProjectDetailsUseCase(repository).execute({
+        projectId: project.id,
+        actorId: 'owner-2',
+        name: 'Changed',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(project.name).toBe('Original');
     expect(repository.updated).toHaveLength(0);
   });

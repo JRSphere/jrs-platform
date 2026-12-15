@@ -29,15 +29,16 @@ const createNotification = (
   recipient = recipientId,
   message = 'Task assigned',
   createdAt = new Date('2024-01-01T00:00:00Z'),
-) => Notification.restore({
-  id: randomUUID(),
-  recipientId: recipient,
-  type: NotificationType.TASK_ASSIGNED,
-  message,
-  referenceId: null,
-  readAt: null,
-  createdAt,
-});
+) =>
+  Notification.restore({
+    id: randomUUID(),
+    recipientId: recipient,
+    type: NotificationType.TASK_ASSIGNED,
+    message,
+    referenceId: null,
+    readAt: null,
+    createdAt,
+  });
 
 describe('PrismaNotificationRepository integration', () => {
   it('saves and finds every notification field with null reference and read timestamps', async () => {
@@ -85,18 +86,24 @@ describe('PrismaNotificationRepository integration', () => {
 
   it('paginates five notifications and reports the full total on every page', async () => {
     const notifications = await Promise.all(
-      Array.from({ length: 5 }, (_, index) => repository.save(createNotification(
-        recipientId,
-        `Notification ${index + 1}`,
-        new Date(Date.UTC(2025, 0, 1, 0, 0, index)),
-      ))),
+      Array.from({ length: 5 }, (_, index) =>
+        repository.save(
+          createNotification(
+            recipientId,
+            `Notification ${index + 1}`,
+            new Date(Date.UTC(2025, 0, 1, 0, 0, index)),
+          ),
+        ),
+      ),
     );
     const pageOne = await repository.findByRecipientId(recipientId, { page: 1, limit: 2 }, false);
     const pageThree = await repository.findByRecipientId(recipientId, { page: 3, limit: 2 }, false);
     const pageFour = await repository.findByRecipientId(recipientId, { page: 4, limit: 2 }, false);
 
-    expect(pageOne.items.map((item) => item.id))
-      .toEqual([notifications[4].id, notifications[3].id]);
+    expect(pageOne.items.map((item) => item.id)).toEqual([
+      notifications[4].id,
+      notifications[3].id,
+    ]);
     expect(pageThree.items.map((item) => item.id)).toEqual([notifications[0].id]);
     expect(pageFour.items).toEqual([]);
     expect([pageOne.total, pageThree.total, pageFour.total]).toEqual([5, 5, 5]);

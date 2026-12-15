@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Card } from "@/components/ui/Card";
+import { Card } from '@/components/ui/Card';
 
-type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
+type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
 interface Task {
   id: string;

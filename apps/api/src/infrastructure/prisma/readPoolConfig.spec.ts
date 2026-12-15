@@ -23,19 +23,18 @@ describe('readPoolConfig', () => {
     });
   });
 
-  it.each(['0', '-1', 'abc', '1.5', ' 5', '5 '])(
-    'rejects invalid DB_POOL_MAX %j',
-    (value) => {
-      expect(() => readPoolConfig({ DB_POOL_MAX: value }))
-        .toThrowError('DB_POOL_MAX must be a positive integer');
-    },
-  );
+  it.each(['0', '-1', 'abc', '1.5', ' 5', '5 '])('rejects invalid DB_POOL_MAX %j', (value) => {
+    expect(() => readPoolConfig({ DB_POOL_MAX: value })).toThrowError(
+      'DB_POOL_MAX must be a positive integer',
+    );
+  });
 
   it.each(['0', '-1', 'abc', '1.5', ' 5', '5 '])(
     'rejects invalid DB_CONNECT_TIMEOUT_MS %j',
     (value) => {
-      expect(() => readPoolConfig({ DB_CONNECT_TIMEOUT_MS: value }))
-        .toThrowError('DB_CONNECT_TIMEOUT_MS must be a positive integer');
+      expect(() => readPoolConfig({ DB_CONNECT_TIMEOUT_MS: value })).toThrowError(
+        'DB_CONNECT_TIMEOUT_MS must be a positive integer',
+      );
     },
   );
 });

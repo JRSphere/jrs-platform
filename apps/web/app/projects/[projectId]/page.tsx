@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { use, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { createHttpClient } from "@/lib/api-client/http-client";
-import { env } from "@/lib/config/env";
-import { AddTaskForm } from "@/components/tasks/AddTaskForm";
-import { TaskCard } from "@/components/tasks/TaskCard";
-import { ProjectActions } from "@/components/projects/ProjectActions";
+import { use, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { createHttpClient } from '@/lib/api-client/http-client';
+import { env } from '@/lib/config/env';
+import { AddTaskForm } from '@/components/tasks/AddTaskForm';
+import { TaskCard } from '@/components/tasks/TaskCard';
+import { ProjectActions } from '@/components/projects/ProjectActions';
 
 const api = createHttpClient({ baseURL: env.NEXT_PUBLIC_API_BASE_URL });
 
-type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
+type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
 interface Task {
   id: string;
@@ -30,29 +30,25 @@ interface Project {
 }
 
 const nextStatuses: Record<TaskStatus, TaskStatus[]> = {
-  TODO: ["IN_PROGRESS"],
-  IN_PROGRESS: ["TODO", "DONE"],
-  DONE: ["IN_PROGRESS"],
+  TODO: ['IN_PROGRESS'],
+  IN_PROGRESS: ['TODO', 'DONE'],
+  DONE: ['IN_PROGRESS'],
 };
 
 const labels: Record<TaskStatus, string> = {
-  TODO: "To do",
-  IN_PROGRESS: "In progress",
-  DONE: "Done",
+  TODO: 'To do',
+  IN_PROGRESS: 'In progress',
+  DONE: 'Done',
 };
 
-const columns: TaskStatus[] = ["TODO", "IN_PROGRESS", "DONE"];
+const columns: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'DONE'];
 
 function authHeaders(): Record<string, string> | null {
-  const token = localStorage.getItem("jrs_token");
+  const token = localStorage.getItem('jrs_token');
   return token ? { Authorization: `Bearer ${token}` } : null;
 }
 
-export default function ProjectTasksPage({
-  params,
-}: {
-  params: Promise<{ projectId: string }>;
-}) {
+export default function ProjectTasksPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = use(params);
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[] | null>(null);
@@ -62,7 +58,7 @@ export default function ProjectTasksPage({
   const load = useCallback(() => {
     const headers = authHeaders();
     if (!headers) {
-      setError("Sign in first.");
+      setError('Sign in first.');
       return;
     }
     api
@@ -74,10 +70,10 @@ export default function ProjectTasksPage({
         setError(null);
         setTasks(res.data.items);
       })
-      .catch(() => setError("Could not load tasks. Your session may have expired."));
+      .catch(() => setError('Could not load tasks. Your session may have expired.'));
 
     api
-      .get<{ items: Project[] }>("/api/v1/projects", { headers })
+      .get<{ items: Project[] }>('/api/v1/projects', { headers })
       .then((res) => setProject(res.data.items.find((p) => p.id === projectId) ?? null))
       .catch(() => setProject(null));
   }, [projectId]);
@@ -122,7 +118,7 @@ export default function ProjectTasksPage({
       <Link href="/projects" className="text-sm opacity-70 no-underline hover:opacity-100">
         ← Back to projects
       </Link>
-      <h1 className="text-3xl font-bold tracking-tight">{project?.name ?? "Tasks"}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{project?.name ?? 'Tasks'}</h1>
 
       {project && (
         <ProjectActions

@@ -39,7 +39,9 @@ describe('PrismaTaskRepository integration', () => {
     await repository.save(task);
     expect(await repository.findById(task.id)).toEqual(task);
     const withDueDate = Task.create({
-      projectId: project.id, title: 'Has due date', dueDate: new Date('2025-01-01T12:00:00Z'),
+      projectId: project.id,
+      title: 'Has due date',
+      dueDate: new Date('2025-01-01T12:00:00Z'),
     });
     await repository.save(withDueDate);
     expect(await repository.findById(withDueDate.id)).toEqual(withDueDate);
@@ -56,25 +58,30 @@ describe('PrismaTaskRepository integration', () => {
     const anotherProject = await projects.save(Project.create({ name: 'Other', ownerId }));
     await repository.save(Task.create({ projectId: project.id, title: 'Included' }));
     await repository.save(Task.create({ projectId: anotherProject.id, title: 'Excluded' }));
-    expect((await repository.findByProjectId(project.id, { page: 1, limit: 20 })).items
-      .map((task) => task.title)).toEqual(['Included']);
+    expect(
+      (await repository.findByProjectId(project.id, { page: 1, limit: 20 })).items.map(
+        (task) => task.title,
+      ),
+    ).toEqual(['Included']);
   });
 
   it('paginates in creation order and reports the full total', async () => {
     const tasks = await Promise.all(
       Array.from({ length: 5 }, (_, index) => {
         const createdAt = new Date(Date.UTC(2025, 0, 1, 0, 0, index));
-        return repository.save(Task.restore({
-          id: randomUUID(),
-          projectId: project.id,
-          title: `Task ${index + 1}`,
-          description: null,
-          assigneeId: null,
-          status: TaskStatus.TODO,
-          dueDate: null,
-          createdAt,
-          updatedAt: createdAt,
-        }));
+        return repository.save(
+          Task.restore({
+            id: randomUUID(),
+            projectId: project.id,
+            title: `Task ${index + 1}`,
+            description: null,
+            assigneeId: null,
+            status: TaskStatus.TODO,
+            dueDate: null,
+            createdAt,
+            updatedAt: createdAt,
+          }),
+        );
       }),
     );
     const pageOne = await repository.findByProjectId(project.id, { page: 1, limit: 2 });
@@ -107,9 +114,14 @@ describe('PrismaTaskRepository integration', () => {
   });
 
   it('throws NotFoundException when updating a missing task', async () => {
-    await expect(repository.update(Task.create({
-      projectId: project.id, title: 'Missing',
-    }))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      repository.update(
+        Task.create({
+          projectId: project.id,
+          title: 'Missing',
+        }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('deletes a task', async () => {
@@ -125,6 +137,8 @@ describe('PrismaTaskRepository integration', () => {
   it('cascades project deletion to its tasks', async () => {
     await repository.save(Task.create({ projectId: project.id, title: 'Cascade me' }));
     await prisma.project.delete({ where: { id: project.id } });
-    expect((await repository.findByProjectId(project.id, { page: 1, limit: 20 })).items).toEqual([]);
+    expect((await repository.findByProjectId(project.id, { page: 1, limit: 20 })).items).toEqual(
+      [],
+    );
   });
 });

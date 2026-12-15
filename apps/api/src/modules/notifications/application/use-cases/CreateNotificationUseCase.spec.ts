@@ -10,11 +10,22 @@ import { CreateNotificationUseCase } from './CreateNotificationUseCase';
 class NotificationRepositoryFake implements INotificationRepository {
   readonly notifications: Notification[] = [];
 
-  async save(notification: Notification): Promise<Notification> { this.notifications.push(notification); return notification; }
-  async findById(id: string): Promise<Notification | null> { return this.notifications.find((item) => item.id === id) ?? null; }
-  async findByRecipientId(_recipientId: string, request: PageRequest): Promise<Page<Notification>> { return { items: [], total: 0, page: request.page, limit: request.limit }; }
-  async countUnread(): Promise<number> { return 0; }
-  async update(notification: Notification): Promise<Notification> { return notification; }
+  async save(notification: Notification): Promise<Notification> {
+    this.notifications.push(notification);
+    return notification;
+  }
+  async findById(id: string): Promise<Notification | null> {
+    return this.notifications.find((item) => item.id === id) ?? null;
+  }
+  async findByRecipientId(_recipientId: string, request: PageRequest): Promise<Page<Notification>> {
+    return { items: [], total: 0, page: request.page, limit: request.limit };
+  }
+  async countUnread(): Promise<number> {
+    return 0;
+  }
+  async update(notification: Notification): Promise<Notification> {
+    return notification;
+  }
 }
 
 const input: CreateNotificationDto = {
@@ -39,8 +50,9 @@ describe('CreateNotificationUseCase', () => {
 
   it('rejects a blank message without saving', async () => {
     const repository = new NotificationRepositoryFake();
-    await expect(new CreateNotificationUseCase(repository).execute({ ...input, message: ' ' }))
-      .rejects.toBeInstanceOf(ValidationException);
+    await expect(
+      new CreateNotificationUseCase(repository).execute({ ...input, message: ' ' }),
+    ).rejects.toBeInstanceOf(ValidationException);
     expect(repository.notifications).toHaveLength(0);
   });
 });

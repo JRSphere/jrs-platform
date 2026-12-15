@@ -60,9 +60,7 @@ describe('JWT authentication E2E', () => {
   });
 
   it('returns the unified unauthorized body without details', async () => {
-    const response = await supertest(app.getHttpServer())
-      .get('/api/v1/projects')
-      .expect(401);
+    const response = await supertest(app.getHttpServer()).get('/api/v1/projects').expect(401);
 
     expect(response.body).toMatchObject({
       statusCode: 401,
@@ -91,8 +89,10 @@ describe('JWT authentication E2E', () => {
   });
 
   it('rejects a token signed with a different secret', async () => {
-    const token = new JwtService({ secret: 'different-test-secret-that-is-long-enough' })
-      .sign({ sub: randomUUID(), role: 'EMPLOYEE' });
+    const token = new JwtService({ secret: 'different-test-secret-that-is-long-enough' }).sign({
+      sub: randomUUID(),
+      role: 'EMPLOYEE',
+    });
 
     await supertest(app.getHttpServer())
       .get('/api/v1/projects')
@@ -105,8 +105,10 @@ describe('JWT authentication E2E', () => {
     if (!secret) {
       throw new Error('JWT_SECRET is required for e2e tests');
     }
-    const token = new JwtService({ secret })
-      .sign({ sub: randomUUID(), role: 'EMPLOYEE' }, { expiresIn: '-1s' });
+    const token = new JwtService({ secret }).sign(
+      { sub: randomUUID(), role: 'EMPLOYEE' },
+      { expiresIn: '-1s' },
+    );
 
     await supertest(app.getHttpServer())
       .get('/api/v1/projects')
@@ -130,10 +132,7 @@ describe('JWT authentication E2E', () => {
 
   it('logs in without a token and uses the returned token on a protected route', async () => {
     const user = registration();
-    await supertest(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(user)
-      .expect(201);
+    await supertest(app.getHttpServer()).post('/api/v1/auth/register').send(user).expect(201);
 
     const login = await supertest(app.getHttpServer())
       .post('/api/v1/auth/login')

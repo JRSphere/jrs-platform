@@ -1,9 +1,4 @@
-import {
-  ArgumentsHost,
-  Catch,
-  ExceptionFilter,
-  HttpException,
-} from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
 
 interface ErrorResponse {
   statusCode: number;
@@ -35,11 +30,12 @@ export class HttpExceptionFilter implements ExceptionFilter<HttpException> {
       return;
     }
 
-    const text = typeof message === 'string'
-      ? message
-      : typeof exception.message === 'string'
-        ? exception.message
-        : 'HTTP error';
+    const text =
+      typeof message === 'string'
+        ? message
+        : typeof exception.message === 'string'
+          ? exception.message
+          : 'HTTP error';
     response.status(statusCode).json({
       statusCode,
       error: this.errorCode(statusCode),

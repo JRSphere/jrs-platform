@@ -8,18 +8,30 @@ import { CountUnreadNotificationsQuery } from './CountUnreadNotificationsQuery';
 class NotificationRepositoryFake implements INotificationRepository {
   constructor(private readonly notifications: Notification[]) {}
 
-  async save(notification: Notification): Promise<Notification> { return notification; }
-  async findById(id: string): Promise<Notification | null> { return this.notifications.find((item) => item.id === id) ?? null; }
-  async findByRecipientId(_recipientId: string, request: PageRequest): Promise<Page<Notification>> { return { items: [], total: 0, page: request.page, limit: request.limit }; }
-  async countUnread(recipientId: string): Promise<number> { return this.notifications.filter((item) => item.isForRecipient(recipientId) && !item.isRead()).length; }
-  async update(notification: Notification): Promise<Notification> { return notification; }
+  async save(notification: Notification): Promise<Notification> {
+    return notification;
+  }
+  async findById(id: string): Promise<Notification | null> {
+    return this.notifications.find((item) => item.id === id) ?? null;
+  }
+  async findByRecipientId(_recipientId: string, request: PageRequest): Promise<Page<Notification>> {
+    return { items: [], total: 0, page: request.page, limit: request.limit };
+  }
+  async countUnread(recipientId: string): Promise<number> {
+    return this.notifications.filter((item) => item.isForRecipient(recipientId) && !item.isRead())
+      .length;
+  }
+  async update(notification: Notification): Promise<Notification> {
+    return notification;
+  }
 }
 
-const notification = (recipientId: string, message: string) => Notification.create({
-  recipientId,
-  type: NotificationType.TASK_ASSIGNED,
-  message,
-});
+const notification = (recipientId: string, message: string) =>
+  Notification.create({
+    recipientId,
+    type: NotificationType.TASK_ASSIGNED,
+    message,
+  });
 
 describe('CountUnreadNotificationsQuery', () => {
   it('counts only the actor’s unread notifications', async () => {

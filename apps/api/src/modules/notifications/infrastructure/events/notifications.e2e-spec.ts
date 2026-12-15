@@ -69,9 +69,11 @@ async function pollUntil<T>(condition: () => Promise<T | null>): Promise<T> {
 }
 
 async function waitForSingleNotification(recipientId: string, taskId: string): Promise<void> {
-  const notification = await pollUntil(() => prisma.notification.findFirst({
-    where: { recipientId, referenceId: taskId },
-  }));
+  const notification = await pollUntil(() =>
+    prisma.notification.findFirst({
+      where: { recipientId, referenceId: taskId },
+    }),
+  );
   expect(notification).toMatchObject({
     recipientId,
     type: 'TASK_ASSIGNED',
@@ -104,16 +106,21 @@ describe('Task assignment notifications E2E', () => {
   it('creates a completion notification when an assigned task is marked done', async () => {
     const project = await insertProject();
     const task = await insertTask(project.id);
-    await prisma.task.update({ where: { id: task.id }, data: { assigneeId, status: 'IN_PROGRESS' } });
+    await prisma.task.update({
+      where: { id: task.id },
+      data: { assigneeId, status: 'IN_PROGRESS' },
+    });
 
     await request(app.getHttpServer())
       .patch(`/api/v1/tasks/${task.id}/status`)
       .send({ status: 'DONE' })
       .expect(200);
 
-    const notification = await pollUntil(() => prisma.notification.findFirst({
-      where: { recipientId: assigneeId, referenceId: task.id },
-    }));
+    const notification = await pollUntil(() =>
+      prisma.notification.findFirst({
+        where: { recipientId: assigneeId, referenceId: task.id },
+      }),
+    );
     expect(notification).toMatchObject({
       recipientId: assigneeId,
       type: 'TASK_COMPLETED',
